@@ -36,15 +36,19 @@ from queue import Queue
 sys.path.append("/etc/argon/")
 from argonsysinfo import *
 from argonlogging import *
+import argonconfig
 from argonconfig import *
 from version import *
 
 # Explicitly import new functions to ensure they're available
-# Do this after the wildcard import to ensure they're in the namespace
+# Use module.attribute access as fallback if direct import fails
 try:
-    from argonconfig import getMinFanSpeed, getFanMethod, getFailsafeTemp, getI2CBus
-except ImportError as e:
-    # If explicit import fails, define fallback functions
+    getMinFanSpeed = argonconfig.getMinFanSpeed
+    getFanMethod = argonconfig.getFanMethod
+    getFailsafeTemp = argonconfig.getFailsafeTemp
+    getI2CBus = argonconfig.getI2CBus
+except AttributeError:
+    # If functions don't exist, define fallback functions
     def getMinFanSpeed():
         return 0
     def getFanMethod():
