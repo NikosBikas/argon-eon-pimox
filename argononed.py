@@ -199,13 +199,22 @@ def set_fan_speed_raw(speed):
         # Continue anyway - device might appear after write
     
     try:
+        # CRITICAL SAFETY CHECK: 255 (0xFF) is a shutdown command that can crash the system!
+        # Never send values > 100 or exactly 255
+        if speed > 100:
+            logError(f"CRITICAL: Attempted to set fan speed to {speed}% (max is 100). Clamping to 100.")
+            speed = 100
+        if speed == 255:
+            logError(f"CRITICAL: Attempted to send 255 (0xFF) - this is a shutdown command! Setting to 100 instead.")
+            speed = 100
+        
         # Use i2cset -y <bus> 0x1a <speed> (direct write, no register)
         # The original SMBus code uses write_byte() which is a direct write, not register-based
         # -y: disable interactive mode
         # -b: byte mode (explicitly specify byte data type)
         # <bus>: I2C bus number (from config)
         # 0x1a: Fan MCU address (use hex format)
-        # speed: Value (0-100 for speed percentage, but MCU may accept 0-255)
+        # speed: Value (0-100 for speed percentage, NEVER 255/0xFF)
         # Use hex address format and explicit byte mode for compatibility
         result = subprocess.run(
             ['i2cset', '-y', '-b', str(i2c_bus), '0x1a', str(speed)],
@@ -338,7 +347,15 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
         newspeed = min_speed
     
     # Make sure the value is in 0-100 range
+    # CRITICAL: Values > 100 or 255 (0xFF) may trigger system shutdown or crash
+    # The fan MCU uses 0xFF (255) as a special shutdown command
     newspeed = max([min([100,newspeed]),0])
+    if newspeed > 100:
+        logError(f"CRITICAL: Fan speed value {newspeed} exceeds 100! Clamping to 100 to prevent system crash.")
+        newspeed = 100
+    if newspeed == 255:
+        logError(f"CRITICAL: Fan speed value 255 (0xFF) detected! This is a shutdown command. Clamping to 100.")
+        newspeed = 100
     logDebug(f"After clamping: newspeed={newspeed}%")
     
     # Always log the calculated speed, even if it doesn't change
