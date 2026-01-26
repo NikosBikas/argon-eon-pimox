@@ -37,9 +37,22 @@ sys.path.append("/etc/argon/")
 from argonsysinfo import *
 from argonlogging import *
 from argonconfig import *
-# Explicitly import new functions to ensure they're available
-from argonconfig import getMinFanSpeed, getFanMethod, getFailsafeTemp, getI2CBus
 from version import *
+
+# Explicitly import new functions to ensure they're available
+# Do this after the wildcard import to ensure they're in the namespace
+try:
+    from argonconfig import getMinFanSpeed, getFanMethod, getFailsafeTemp, getI2CBus
+except ImportError as e:
+    # If explicit import fails, define fallback functions
+    def getMinFanSpeed():
+        return 0
+    def getFanMethod():
+        return 'auto'
+    def getFailsafeTemp():
+        return 0.0
+    def getI2CBus():
+        return 1
 
 # Initialize I2C Bus
 import smbus
