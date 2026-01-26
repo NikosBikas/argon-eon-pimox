@@ -387,7 +387,7 @@ echo '        else' >> $configscript
 echo '            echo "Configuration file not found. It will be created on service start."' >> $configscript
 echo '        fi' >> $configscript
 echo '        echo ""' >> $configscript
-echo '        read -p "Press Enter to continue..."' >> $configscript
+echo '        read -p "Press Enter to return to menu..."' >> $configscript
 
 echo '    elif [ $newmode -eq 4 ]' >> $configscript
 echo '    then' >> $configscript
@@ -433,7 +433,7 @@ echo '        else' >> $configscript
 echo '            echo "Configuration file not found. It will be created on service start."' >> $configscript
 echo '        fi' >> $configscript
 echo '        echo ""' >> $configscript
-echo '        read -p "Press Enter to continue..."' >> $configscript
+echo '        read -p "Press Enter to return to menu..."' >> $configscript
 
 echo '    elif [ $newmode -eq 5 ]' >> $configscript
 echo '    then' >> $configscript
@@ -442,7 +442,7 @@ echo '        echo "System Status"' >> $configscript
 echo '        echo "============="' >> $configscript
 echo "        $statuscmd --all" >> $configscript
 echo '        echo ""' >> $configscript
-echo '        read -p "Press Enter to continue..."' >> $configscript
+echo '        read -p "Press Enter to return to menu..."' >> $configscript
 
 echo '    elif [ $newmode -eq 6 ]' >> $configscript
 echo '    then' >> $configscript
