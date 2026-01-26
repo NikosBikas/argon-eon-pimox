@@ -41,22 +41,94 @@ from version import *
 
 # Initialize I2C Bus
 import smbus
+import glob
 
 # PIMOX5 COMPATIBILITY: GPIO.RPI_REVISION is deprecated and doesn't work on newer kernels
 # Use config-based or auto-detection instead
-try:
-    # Try to get I2C bus from config (with auto-detection fallback)
-    i2c_bus_num = getI2CBus()
-    bus = smbus.SMBus(i2c_bus_num)
-except (IOError, OSError) as e:
-    # If bus from config fails, try bus 1 (Pi 4 default)
+def init_i2c_bus():
+    """Initialize I2C bus with proper error handling."""
+    # First try to get from config (but handle import errors gracefully)
     try:
-        bus = smbus.SMBus(1)
-        i2c_bus_num = 1
-    except (IOError, OSError):
-        # Fallback to bus 0 (older Pi models)
-        bus = smbus.SMBus(0)
-        i2c_bus_num = 0
+        i2c_bus_num = getI2CBus()
+        bus = smbus.SMBus(i2c_bus_num)
+        return bus, i2c_bus_num
+    except (IOError, OSError) as e:
+        # I2C bus access failed, try auto-detection
+        try:
+            # Auto-detect I2C bus
+            i2c_devices = glob.glob('/dev/i2c-*')
+            if i2c_devices:
+                bus_numbers = []
+                for device in i2c_devices:
+                    try:
+                        bus_num = int(device.split('-')[1])
+                        bus_numbers.append(bus_num)
+                    except (ValueError, IndexError):
+                        continue
+                if bus_numbers:
+                    # Prefer bus 1 (Pi 4), otherwise use highest available
+                    if 1 in bus_numbers:
+                        i2c_bus_num = 1
+                    else:
+                        i2c_bus_num = max(bus_numbers)
+                    bus = smbus.SMBus(i2c_bus_num)
+                    return bus, i2c_bus_num
+        except Exception:
+            pass
+        
+        # Fallback: try bus 1, then bus 0
+        try:
+            bus = smbus.SMBus(1)
+            return bus, 1
+        except (IOError, OSError):
+            try:
+                bus = smbus.SMBus(0)
+                return bus, 0
+            except (IOError, OSError) as e:
+                # Last resort - print warning (logging may not be initialized yet)
+                print(f"Warning: Failed to initialize I2C SMBus: {str(e)}. Fan control will use i2cset.")
+                # Return None - will be handled by individual functions
+                return None, 1
+    except Exception as e:
+        # Config loading failed (e.g., file doesn't exist yet) - use auto-detection
+        try:
+            i2c_devices = glob.glob('/dev/i2c-*')
+            if i2c_devices:
+                bus_numbers = []
+                for device in i2c_devices:
+                    try:
+                        bus_num = int(device.split('-')[1])
+                        bus_numbers.append(bus_num)
+                    except (ValueError, IndexError):
+                        continue
+                if bus_numbers:
+                    if 1 in bus_numbers:
+                        i2c_bus_num = 1
+                    else:
+                        i2c_bus_num = max(bus_numbers)
+                    bus = smbus.SMBus(i2c_bus_num)
+                    return bus, i2c_bus_num
+        except Exception:
+            pass
+        
+        # Final fallback
+        try:
+            bus = smbus.SMBus(1)
+            return bus, 1
+        except (IOError, OSError):
+            try:
+                bus = smbus.SMBus(0)
+                return bus, 0
+            except (IOError, OSError):
+                return None, 1
+
+# Initialize I2C bus (with error handling to prevent import failures)
+try:
+    bus, i2c_bus_num = init_i2c_bus()
+except Exception as e:
+    # If initialization completely fails, set defaults
+    bus = None
+    i2c_bus_num = 1
 
 CONFIG_FILE='/etc/argoneon.conf'
 OLED_ENABLED=False
@@ -132,6 +204,10 @@ def set_fan_speed_smbus(speed):
     Returns:
         True if successful, False otherwise
     """
+    global bus
+    if bus is None:
+        # SMBus not initialized, use i2cset instead
+        return set_fan_speed_raw(speed)
     try:
         bus.write_byte(ADDR_FAN, speed)
         return True
