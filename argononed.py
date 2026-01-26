@@ -364,8 +364,13 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
         logDebug(f"Calculated fan speed: {newspeed}% (previous: {prevspeed}%)")
     
     # Always update if override, or if speed changed, or if this is first run (prevspeed is None/0 and we calculated > 0)
+    # Force update if prevspeed is 0 and we calculated a non-zero speed (first run or after manual change)
     should_update = overrideSpeed is not None or (prevspeed != newspeed) or (prevspeed == 0 and newspeed > 0)
     logDebug(f"Update decision: overrideSpeed={overrideSpeed}, prevspeed={prevspeed}, newspeed={newspeed}, should_update={should_update}")
+    
+    # If we're not updating but speeds differ, log why
+    if not should_update and prevspeed != newspeed:
+        logDebug(f"WARNING: Speeds differ ({prevspeed}% vs {newspeed}%) but update condition is False!")
     
     if should_update:
         logDebug(f"Updating fan speed from {prevspeed}% to {newspeed}%")
