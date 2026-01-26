@@ -302,9 +302,20 @@ echo 'mainloopflag=1' >> $configscript
 echo 'while [ $mainloopflag -eq 1 ]' >> $configscript
 echo 'do' >> $configscript
 echo '    clear' >> $configscript
-echo '    echo "========================================"' >> $configscript
-echo '    echo "     Argon EON Configuration Menu"' >> $configscript
-echo '    echo "========================================"' >> $configscript
+echo '    echo "╔══════════════════════════════════════════════════════════╗"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "║          ╔═══╗╔═╗ ╔╗╔╗╔╗╔╗╔═══╗╔╗ ╔╗╔═══╗              ║"' >> $configscript
+echo '    echo "║          ║╔═╗║║║╚╗║║║║║║║║║╔═╗║║║ ║║║╔═╗║              ║"' >> $configscript
+echo '    echo "║          ║╚══╗║╔╗╚╝║║║║║║║║║ ║║║║ ║║║╚═╝║              ║"' >> $configscript
+echo '    echo "║          ╚══╗║║║╚╗║║║║║║║║║║ ║║║║ ║║║╔╗╔╝              ║"' >> $configscript
+echo '    echo "║          ║╚═╝║║║ ║║║╚╝╚╝║║║╚═╝║║╚═╝║║║║║               ║"' >> $configscript
+echo '    echo "║          ╚═══╝╚╝ ╚═╝╚═╝╚═╝╚═══╝╚═══╝╚╝╚╝               ║"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "║              Configuration Menu                         ║"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "║              Pimox5 Compatible Version                   ║"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "╚══════════════════════════════════════════════════════════╝"' >> $configscript
 echo '    echo' >> $configscript
 echo '    echo "Choose Option:"' >> $configscript
 echo '    echo "  1. Configure IR"' >> $configscript
@@ -321,7 +332,16 @@ echo '    newmode=$( get_number )' >> $configscript
 
 echo '    if [ $newmode -eq 0 ]' >> $configscript
 echo '    then' >> $configscript
-echo '        echo "Thank you."' >> $configscript
+echo '        clear' >> $configscript
+echo '        echo "╔══════════════════════════════════════════════════════════╗"' >> $configscript
+echo '        echo "║                                                          ║"' >> $configscript
+echo '        echo "║              Thank you for using                        ║"' >> $configscript
+echo '        echo "║          Argon EON Pimox5 Compatible                    ║"' >> $configscript
+echo '        echo "║                                                          ║"' >> $configscript
+echo '        echo "║              Developed by: Nikolaos Bikas                ║"' >> $configscript
+echo '        echo "║                                                          ║"' >> $configscript
+echo '        echo "╚══════════════════════════════════════════════════════════╝"' >> $configscript
+echo '        echo' >> $configscript
 echo '        mainloopflag=0' >> $configscript
 
 echo '    elif [ $newmode -eq 1 ]' >> $configscript
