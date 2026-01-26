@@ -371,6 +371,12 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
                 success = set_fan_speed_smbus(int(newspeed))
             
             if success:
+                cpu_temp = argonsysinfo_getcputemp()
+                hdd_temp = argonsysinfo_getmaxhddtemp()
+                temp_info = f"CPU: {cpu_temp}°C"
+                if hdd_temp:
+                    temp_info += f", HDD: {hdd_temp}°C"
+                logInfo(f"Fan speed: {newspeed}% ({temp_info})")
                 logDebug( "writing to fan port, speed " + str(newspeed))
                 argonsysinfo_recordCurrentFanSpeed( newspeed )
             else:
