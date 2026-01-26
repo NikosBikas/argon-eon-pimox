@@ -37,6 +37,8 @@ sys.path.append("/etc/argon/")
 from argonsysinfo import *
 from argonlogging import *
 from argonconfig import *
+# Explicitly import new functions to ensure they're available
+from argonconfig import getMinFanSpeed, getFanMethod, getFailsafeTemp, getI2CBus
 from version import *
 
 # Initialize I2C Bus
