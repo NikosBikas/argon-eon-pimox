@@ -346,7 +346,11 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
     # Always update if override, or if speed changed, or if this is first run (prevspeed is None/0 and we calculated > 0)
     should_update = overrideSpeed is not None or (prevspeed != newspeed) or (prevspeed == 0 and newspeed > 0)
     
+    if overrideSpeed is None:
+        logDebug(f"Update check: prevspeed={prevspeed}, newspeed={newspeed}, should_update={should_update}")
+    
     if should_update:
+        logDebug(f"Updating fan speed from {prevspeed}% to {newspeed}%")
         try:
             # Check failsafe temperature threshold
             failsafe_temp = getFailsafeTemp()
@@ -376,11 +380,14 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
                 time.sleep(1)
             
             # Set the target fan speed
+            logDebug(f"Setting fan speed to {newspeed}% using method: {'i2cset' if use_i2cset else 'smbus'}")
             success = False
             if use_i2cset:
                 success = set_fan_speed_raw(int(newspeed))
+                logDebug(f"set_fan_speed_raw({newspeed}) returned: {success}")
             else:
                 success = set_fan_speed_smbus(int(newspeed))
+                logDebug(f"set_fan_speed_smbus({newspeed}) returned: {success}")
             
             if success:
                 cpu_temp = argonsysinfo_getcputemp()
