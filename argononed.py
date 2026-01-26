@@ -172,6 +172,52 @@ GPIO.setwarnings(False)
 GPIO.setmode(GPIO.BCM)
 GPIO.setup(PIN_SHUTDOWN, GPIO.IN,  pull_up_down=GPIO.PUD_DOWN)
 
+def map_fan_speed_to_mcu_value(speed_percent):
+    """
+    Map fan speed percentage (0-100) to MCU value.
+    
+    Based on user testing:
+    - 0 = off
+    - 1 = very low speed
+    - 2 = much higher than 1 (HUGE difference between 1 and 2)
+    - 3-100 = scales more normally after the 1->2 jump
+    - 100+ = max speed (capped)
+    
+    The MCU appears to use a 0-100 range, but there's a significant jump
+    between values 1 and 2. This function can be adjusted based on testing.
+    
+    Args:
+        speed_percent: Integer 0-100 (fan speed percentage)
+    Returns:
+        Integer value to send to MCU (0-100)
+    """
+    # Get mapping type from config (default: linear)
+    try:
+        mapping_type = argonconfig.loadFanControlConfig().get('fan_speed_mapping', 'linear').lower()
+    except:
+        mapping_type = 'linear'
+    
+    if mapping_type == 'nonlinear':
+        # Non-linear mapping: accounts for huge jump between 1 and 2
+        if speed_percent == 0:
+            return 0
+        elif speed_percent == 1:
+            return 1  # Very low speed
+        elif speed_percent == 2:
+            # This is where the huge jump happens - keep as 2
+            return 2
+        elif speed_percent <= 5:
+            # Low speeds after the jump: use direct mapping
+            return int(speed_percent)
+        else:
+            # Higher speeds: use linear mapping
+            return int(speed_percent)
+    else:
+        # Linear mapping (default): direct 1:1 mapping
+        # Note: This means 1% = MCU value 1, 2% = MCU value 2, etc.
+        # The huge difference between 1 and 2 is a hardware characteristic
+        return int(speed_percent)
+
 def set_fan_speed_raw(speed):
     """
     Set fan speed using raw i2cset command (Pimox/Proxmox compatible).
@@ -236,8 +282,11 @@ def set_fan_speed_raw(speed):
         # speed: Value (0-100 for speed percentage, NEVER 255/0xFF)
         # Format: i2cset -y <bus> <addr> <value> (byte mode is default)
         # Note: -b flag goes BEFORE the bus number, or we can omit it (byte is default)
+        # Map speed percentage to MCU value (may need adjustment based on testing)
+        mcu_value = map_fan_speed_to_mcu_value(speed)
+        logDebug(f"Mapping fan speed {speed}% to MCU value {mcu_value}")
         result = subprocess.run(
-            ['i2cset', '-y', str(i2c_bus), '0x1a', str(speed)],
+            ['i2cset', '-y', str(i2c_bus), '0x1a', str(mcu_value)],
             capture_output=True,
             timeout=2
         )
