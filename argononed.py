@@ -228,16 +228,16 @@ def set_fan_speed_raw(speed):
             logError(f"CRITICAL: Attempted to set fan speed to {speed}% (max is 100). Clamping to 100.")
             speed = 100
         
-        # Use i2cset -y <bus> 0x1a <speed> (direct write, no register)
+        # Use i2cset -y <bus> <addr> <value> (direct write, no register)
         # The original SMBus code uses write_byte() which is a direct write, not register-based
         # -y: disable interactive mode
-        # -b: byte mode (explicitly specify byte data type)
         # <bus>: I2C bus number (from config)
         # 0x1a: Fan MCU address (use hex format)
         # speed: Value (0-100 for speed percentage, NEVER 255/0xFF)
-        # Use hex address format and explicit byte mode for compatibility
+        # Format: i2cset -y <bus> <addr> <value> (byte mode is default)
+        # Note: -b flag goes BEFORE the bus number, or we can omit it (byte is default)
         result = subprocess.run(
-            ['i2cset', '-y', '-b', str(i2c_bus), '0x1a', str(speed)],
+            ['i2cset', '-y', str(i2c_bus), '0x1a', str(speed)],
             capture_output=True,
             timeout=2
         )
