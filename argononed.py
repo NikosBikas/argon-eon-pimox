@@ -386,10 +386,53 @@ def temp_check():
     Main thread for processing the temperature check functonality.  We just try and set the fan speed once
     a minute.  However we do want to start with the fan *OFF*.
     """
+    # Check if fan MCU is available before starting
+    if not check_fan_mcu_available():
+        logError("Fan MCU (0x1a) not detected. Fan control disabled. Check hardware connections.")
+        # Don't start fan control loop if MCU is not available
+        return
+    
     setFanOff()
     while True:
+        # Re-check MCU availability periodically (in case it comes back)
+        if not check_fan_mcu_available():
+            logError("Fan MCU (0x1a) no longer available. Fan control paused.")
+            time.sleep(300)  # Wait 5 minutes before checking again
+            continue
+        
         setFanSpeed (instantaneous = False)
         time.sleep(60)
+
+def check_fan_mcu_available():
+    """
+    Check if fan MCU is available on I2C bus.
+    Returns True if MCU is detected, False otherwise.
+    """
+    try:
+        i2c_bus = getI2CBus()
+        result = subprocess.run(
+            ['i2cdetect', '-y', str(i2c_bus)],
+            capture_output=True,
+            timeout=2,
+            text=True
+        )
+        if result.returncode == 0 and '1a' in result.stdout:
+            return True
+        
+        # Try bus 0 as fallback
+        if i2c_bus == 1:
+            result = subprocess.run(
+                ['i2cdetect', '-y', '0'],
+                capture_output=True,
+                timeout=2,
+                text=True
+            )
+            if result.returncode == 0 and '1a' in result.stdout:
+                return True
+        
+        return False
+    except Exception:
+        return False
 #
 # This function is the thread that updates OLED
 #

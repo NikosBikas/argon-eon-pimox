@@ -34,12 +34,19 @@ systemctl stop argoneond.service 2>/dev/null
 systemctl disable argononed.service 2>/dev/null
 systemctl disable argoneond.service 2>/dev/null
 
-# Turn off fan immediately
+# Turn off fan immediately (if MCU is available)
 if [ -f /etc/argon/argononed.py ]; then
-    echo "Turning off fan..."
+    echo "Attempting to turn off fan..."
     /usr/bin/python3 /etc/argon/argononed.py FANOFF 2>/dev/null || true
-    # Also try direct i2cset
-    i2cset -y 1 0x1a 0x00 0x00 2>/dev/null || true
+fi
+
+# Try direct i2cset (will fail silently if MCU not present)
+echo "Checking if fan MCU is available..."
+if i2cdetect -y 1 | grep -q "1a"; then
+    echo "Fan MCU detected, turning off..."
+    i2cset -y 1 0x1a 0x00 0x00 2>/dev/null && echo "Fan turned off" || echo "Failed to turn off fan"
+else
+    echo "Fan MCU (0x1a) not detected - may already be off or hardware issue"
 fi
 
 echo "Removing services..."
