@@ -341,8 +341,12 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
     # Always log the calculated speed, even if it doesn't change
     if overrideSpeed is None:
         logDebug(f"Calculated fan speed: {newspeed}% (previous: {prevspeed}%)")
+        logDebug(f"Will update fan: overrideSpeed={overrideSpeed}, prevspeed={prevspeed}, newspeed={newspeed}, condition={overrideSpeed is not None or (prevspeed != newspeed)}")
     
-    if overrideSpeed is not None or (prevspeed != newspeed):
+    # Always update if override, or if speed changed, or if this is first run (prevspeed is None/0 and we calculated > 0)
+    should_update = overrideSpeed is not None or (prevspeed != newspeed) or (prevspeed == 0 and newspeed > 0)
+    
+    if should_update:
         try:
             # Check failsafe temperature threshold
             failsafe_temp = getFailsafeTemp()
