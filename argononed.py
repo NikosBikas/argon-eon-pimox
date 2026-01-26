@@ -199,15 +199,15 @@ def set_fan_speed_raw(speed):
         # Continue anyway - device might appear after write
     
     try:
-        # Use i2cset -y <bus> 0x1a 0x00 <speed>
+        # Use i2cset -y <bus> 0x1a <speed> (direct write, no register)
+        # The original SMBus code uses write_byte() which is a direct write, not register-based
         # -y: disable interactive mode
         # <bus>: I2C bus number (from config)
         # 0x1a: Fan MCU address
-        # 0x00: Register (fan speed register)
         # speed: Value (0-100 for speed, 0xFF for shutdown)
-        # Use decimal value, not hex (i2cset accepts both but decimal is more reliable)
+        # Use decimal value for better compatibility
         result = subprocess.run(
-            ['i2cset', '-y', str(i2c_bus), str(ADDR_FAN), '0x00', str(speed)],
+            ['i2cset', '-y', str(i2c_bus), str(ADDR_FAN), str(speed)],
             capture_output=True,
             timeout=2
         )
