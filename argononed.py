@@ -205,8 +205,9 @@ def set_fan_speed_raw(speed):
         # 0x1a: Fan MCU address
         # 0x00: Register (fan speed register)
         # speed: Value (0-100 for speed, 0xFF for shutdown)
+        # Use decimal value, not hex (i2cset accepts both but decimal is more reliable)
         result = subprocess.run(
-            ['i2cset', '-y', str(i2c_bus), str(ADDR_FAN), '0x00', hex(speed)],
+            ['i2cset', '-y', str(i2c_bus), str(ADDR_FAN), '0x00', str(speed)],
             capture_output=True,
             timeout=2
         )
