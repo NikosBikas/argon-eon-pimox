@@ -77,25 +77,42 @@ then
         echo "Unsupported Ubuntu verison: " ${pretty_name}
         exit
     fi
-elif $(echo ${pretty_name} | grep -q -F -e 'Debian' -e 'Raspbian' /etc/os-release &> /dev/null); [ $? -eq 0 ]
+elif $(echo ${pretty_name} | grep -q -F -e 'Debian' -e 'Raspbian' -e 'Proxmox' /etc/os-release &> /dev/null); [ $? -eq 0 ]
 then
-    if $(echo ${pretty_name} | grep -q -F -e 'bullseye' /etc/os-release &> /dev/null); [ $? -eq 0 ]
+    # Check for Proxmox/Pimox (Debian-based but with Proxmox branding)
+    if $(echo ${pretty_name} | grep -q -i -F 'Proxmox' /etc/os-release &> /dev/null); [ $? -eq 0 ]
+    then
+        # Proxmox/Pimox detection - check for bookworm
+        if $(echo ${pretty_name} | grep -q -F -e 'bookworm' /etc/os-release &> /dev/null); [ $? -eq 0 ]
+        then
+            echo "Installing on Proxmox/Pimox (Debian Bookworm based)"
+            pkglist=(python3-rpi-lgpio python3-smbus i2c-tools python3-psutil curl smartmontools)
+        else
+            echo "Installing on Proxmox/Pimox (assuming Debian Bookworm compatibility)"
+            pkglist=(python3-rpi-lgpio python3-smbus i2c-tools python3-psutil curl smartmontools)
+        fi
+        CHECKPLATFORM="Raspbian"
+    elif $(echo ${pretty_name} | grep -q -F -e 'bullseye' /etc/os-release &> /dev/null); [ $? -eq 0 ]
     then
         echo "Installing on Debian/RaspberryPI OS Bullseye"
         pkglist=(raspi-gpio python3-rpi.gpio python3-smbus i2c-tools python3-psutil curl smartmontools)
+        CHECKPLATFORM="Raspbian"
     elif $(echo ${pretty_name} | grep -q -F -e 'bookworm' /etc/os-release &> /dev/null); [ $? -eq 0 ]
     then
         echo "Installing on Debian/RaspberryPI OS Bookworm"
         pkglist=(raspi-gpio python3-rpi-lgpio python3-smbus i2c-tools python3-psutil curl smartmontools)
-    elif $(echo ${pretty_name} ~ grep -q -F -e 'trixie' /etc/os-release &> /dev/null); [ $? -eq 0 ]
-    then
-	echo 'Installing on Debian/RaspberryPI OS Trixie'
-	pkglist=(python3-rpi.gpio python3-rpi-lgpio python3-smbus i2c-tools python3-psutil curl smartmontools)
-    else
-        echo "Unsupported Debian/Raspbian verison: " ${pretty_name}
-        exit
-    fi
         CHECKPLATFORM="Raspbian"
+    elif $(echo ${pretty_name} | grep -q -F -e 'trixie' /etc/os-release &> /dev/null); [ $? -eq 0 ]
+    then
+        echo 'Installing on Debian/RaspberryPI OS Trixie'
+        pkglist=(python3-rpi.gpio python3-rpi-lgpio python3-smbus i2c-tools python3-psutil curl smartmontools)
+        CHECKPLATFORM="Raspbian"
+    else
+        # Unknown Debian version - try bookworm packages as fallback
+        echo "Unknown Debian version, using Bookworm-compatible packages: " ${pretty_name}
+        pkglist=(python3-rpi-lgpio python3-smbus i2c-tools python3-psutil curl smartmontools)
+        CHECKPLATFORM="Raspbian"
+    fi
 elif $(echo ${pretty_name} | grep 'Manjaro' &>/dev/null); [ $? -eq 0 ]
 then
         pacman_pkglist=(i2c-tools python-pip base-devel yay smartmontools)

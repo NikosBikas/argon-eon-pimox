@@ -1,4 +1,4 @@
-﻿#
+#
 # Configuration processing code
 #
 import os
@@ -159,14 +159,60 @@ def loadFanControlConfig():
     return loadConfigAndDefaults()['FanControl']
 
 #
+def detectI2CBus():
+    """
+    Detect the I2C bus number automatically by checking available /dev/i2c-* devices.
+    Works on all Raspberry Pi models and Pimox/Proxmox systems.
+    
+    Returns:
+        Integer: I2C bus number (typically 1 for Pi 4, 0 for older models)
+    """
+    import os
+    import glob
+    
+    # Check for available I2C buses
+    i2c_devices = glob.glob('/dev/i2c-*')
+    if not i2c_devices:
+        # No I2C devices found, default to 1 (Pi 4)
+        return 1
+    
+    # Extract bus numbers and find the highest (usually the main bus)
+    bus_numbers = []
+    for device in i2c_devices:
+        try:
+            bus_num = int(device.split('-')[1])
+            bus_numbers.append(bus_num)
+        except (ValueError, IndexError):
+            continue
+    
+    if not bus_numbers:
+        return 1  # Default to bus 1
+    
+    # For Raspberry Pi 4 and newer, bus 1 is primary
+    # For older models, bus 0 is primary
+    # Prefer bus 1 if available, otherwise use the highest available
+    if 1 in bus_numbers:
+        return 1
+    else:
+        return max(bus_numbers)
+
+#
 def getI2CBus():
     """
     Get the I2C bus number as an integer.
+    First tries to read from config, then auto-detects if not set.
     """
     try:
-        return int(loadFanControlConfig()['i2c_bus'])
+        bus = int(loadFanControlConfig()['i2c_bus'])
+        # Validate that the bus exists
+        if os.path.exists(f'/dev/i2c-{bus}'):
+            return bus
+        else:
+            # Config value invalid, auto-detect
+            return detectI2CBus()
     except (ValueError, KeyError):
-        return 1  # Default to bus 1 for Raspberry Pi 4
+        # No config value, auto-detect
+        return detectI2CBus()
 
 #
 def getFanMethod():

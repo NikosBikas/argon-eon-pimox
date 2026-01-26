@@ -1,4 +1,4 @@
-﻿#!/usr/bin/python3
+#!/usr/bin/python3
 
 #
 # This script set fan speed and monitor power button events.
@@ -42,11 +42,21 @@ from version import *
 # Initialize I2C Bus
 import smbus
 
-rev = GPIO.RPI_REVISION
-if rev == 2 or rev == 3:
-    bus=smbus.SMBus(1)
-else:
-    bus=smbus.SMBus(0)
+# PIMOX5 COMPATIBILITY: GPIO.RPI_REVISION is deprecated and doesn't work on newer kernels
+# Use config-based or auto-detection instead
+try:
+    # Try to get I2C bus from config (with auto-detection fallback)
+    i2c_bus_num = getI2CBus()
+    bus = smbus.SMBus(i2c_bus_num)
+except (IOError, OSError) as e:
+    # If bus from config fails, try bus 1 (Pi 4 default)
+    try:
+        bus = smbus.SMBus(1)
+        i2c_bus_num = 1
+    except (IOError, OSError):
+        # Fallback to bus 0 (older Pi models)
+        bus = smbus.SMBus(0)
+        i2c_bus_num = 0
 
 CONFIG_FILE='/etc/argoneon.conf'
 OLED_ENABLED=False

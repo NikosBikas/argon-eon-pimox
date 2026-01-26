@@ -11,12 +11,43 @@ import time
 # Initialize I2C Bus
 import smbus
 import RPi.GPIO as GPIO
+import os
+import glob
 
-rev = GPIO.RPI_REVISION
-if rev == 2 or rev == 3:
-    bus=smbus.SMBus(1)
-else:
-    bus=smbus.SMBus(0)
+# PIMOX5 COMPATIBILITY: GPIO.RPI_REVISION is deprecated and doesn't work on newer kernels
+# Auto-detect I2C bus by checking available devices
+def detect_i2c_bus():
+    """Detect I2C bus number automatically."""
+    i2c_devices = glob.glob('/dev/i2c-*')
+    if not i2c_devices:
+        return 1  # Default to bus 1 for Pi 4
+    
+    bus_numbers = []
+    for device in i2c_devices:
+        try:
+            bus_num = int(device.split('-')[1])
+            bus_numbers.append(bus_num)
+        except (ValueError, IndexError):
+            continue
+    
+    if not bus_numbers:
+        return 1
+    
+    # Prefer bus 1 if available (Pi 4), otherwise use highest available
+    if 1 in bus_numbers:
+        return 1
+    else:
+        return max(bus_numbers)
+
+try:
+    i2c_bus_num = detect_i2c_bus()
+    bus = smbus.SMBus(i2c_bus_num)
+except (IOError, OSError):
+    # Fallback: try bus 1, then bus 0
+    try:
+        bus = smbus.SMBus(1)
+    except (IOError, OSError):
+        bus = smbus.SMBus(0)
 
 
 ADDR_RTC=0x51
