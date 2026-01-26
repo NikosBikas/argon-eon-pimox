@@ -35,7 +35,7 @@ if [ -f $argononefanscript ]; then
     # Turn off the fan
     /usr/bin/python3 $argononefanscript FANOFF
     # Remove files
-    rm /lib/systemd/system/argononed.service
+    [ -f /lib/systemd/system/argononed.service ] && rm /lib/systemd/system/argononed.service
 fi
 
 # Remove RTC if any
@@ -43,34 +43,36 @@ argoneonrtcscript=$INSTALLATIONFOLDER/argoneond.py
 if [ -f "$argoneonrtcscript" ]
 then
     # Disable Services
-    systemctl stop argoneond.service
-    systemctl disable argoneond.service
+    systemctl stop argoneond.service 2>/dev/null
+    systemctl disable argoneond.service 2>/dev/null
 
-    # Shutdown realtime clock 
-    /usr/bin/python3 $argoneonrtcscript CLEAN
-    /usr/bin/python3 $argoneonrtcscript SHUTDOWN
+    # Shutdown realtime clock (ignore errors if script fails)
+    /usr/bin/python3 $argoneonrtcscript CLEAN 2>/dev/null || true
+    /usr/bin/python3 $argoneonrtcscript SHUTDOWN 2>/dev/null || true
 
     # Remove files
-    rm /lib/systemd/system/argoneond.service
+    [ -f /lib/systemd/system/argoneond.service ] && rm /lib/systemd/system/argoneond.service
 fi
 
-rm /usr/bin/argon-config
+# Remove symlinks (check if they exist first to avoid errors)
+[ -L /usr/bin/argon-config ] && rm /usr/bin/argon-config
+[ -L /usr/bin/argon-config ] || [ -f /usr/bin/argon-config ] && rm /usr/bin/argon-config
 
-if [ -f "/usr/bin/argonone-config" ]
+if [ -L "/usr/bin/argonone-config" ] || [ -f "/usr/bin/argonone-config" ]
 then
-    rm /usr/bin/argonone-config
-    rm /usr/bin/argonone-uninstall      
-    rm /usr/bin/argonone-ir
+    rm -f /usr/bin/argonone-config
+    rm -f /usr/bin/argonone-uninstall      
+    rm -f /usr/bin/argonone-ir
 fi
 
-if [ -f "/usr/bin/argon-status" ]
+if [ -L "/usr/bin/argon-status" ] || [ -f "/usr/bin/argon-status" ]
 then
-    rm /usr/bin/argon-status
+    rm -f /usr/bin/argon-status
 fi
 
-rm /lib/systemd/system-shutdown/argon-shutdown.sh
+[ -f /lib/systemd/system-shutdown/argon-shutdown.sh ] && rm /lib/systemd/system-shutdown/argon-shutdown.sh
 
-rm -R -f $INSTALLATIONFOLDER
+[ -d $INSTALLATIONFOLDER ] && rm -R -f $INSTALLATIONFOLDER
 
 echo "Removed Argon Services."
 echo "Cleanup will complete after restarting the device."
