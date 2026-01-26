@@ -410,28 +410,49 @@ def check_fan_mcu_available():
     """
     try:
         i2c_bus = getI2CBus()
+        
+        # Check bus 1 first (most common for Pi 4)
         result = subprocess.run(
-            ['i2cdetect', '-y', str(i2c_bus)],
+            ['i2cdetect', '-y', '1'],
             capture_output=True,
             timeout=2,
             text=True
         )
-        if result.returncode == 0 and '1a' in result.stdout:
-            return True
+        if result.returncode == 0:
+            # Check for '1a' in the output (case insensitive, handle both formats)
+            output_lower = result.stdout.lower()
+            if '1a' in output_lower or ' 1a ' in output_lower or output_lower.find('1a') >= 0:
+                return True
+        
+        # Try the configured bus
+        if i2c_bus != 1:
+            result = subprocess.run(
+                ['i2cdetect', '-y', str(i2c_bus)],
+                capture_output=True,
+                timeout=2,
+                text=True
+            )
+            if result.returncode == 0:
+                output_lower = result.stdout.lower()
+                if '1a' in output_lower or ' 1a ' in output_lower or output_lower.find('1a') >= 0:
+                    return True
         
         # Try bus 0 as fallback
-        if i2c_bus == 1:
+        if i2c_bus != 0:
             result = subprocess.run(
                 ['i2cdetect', '-y', '0'],
                 capture_output=True,
                 timeout=2,
                 text=True
             )
-            if result.returncode == 0 and '1a' in result.stdout:
-                return True
+            if result.returncode == 0:
+                output_lower = result.stdout.lower()
+                if '1a' in output_lower or ' 1a ' in output_lower or output_lower.find('1a') >= 0:
+                    return True
         
         return False
-    except Exception:
+    except Exception as e:
+        logDebug(f"Error checking fan MCU availability: {str(e)}")
         return False
 #
 # This function is the thread that updates OLED
@@ -866,6 +887,13 @@ if len(sys.argv) > 1:
         # Starts the power button and temperature monitor threads
         try:
             logInfo( "argononed service version " + ARGON_VERSION + " starting.")
+            
+            # Check fan MCU availability and log status
+            if check_fan_mcu_available():
+                logInfo("Fan MCU (0x1a) detected. Fan control enabled.")
+            else:
+                logError("Fan MCU (0x1a) not detected. Fan control disabled. Check hardware connections.")
+            
             ipcq = Queue()
             t1 = Thread(target = shutdown_check, args =(ipcq, ))
 
@@ -877,9 +905,19 @@ if len(sys.argv) > 1:
             t2.start()
             if OLED_ENABLED == True:
                 t3.start()
-            ipcq.join()
-        except:
+            
+            # Keep main thread alive
+            try:
+                ipcq.join()
+            except KeyboardInterrupt:
+                logInfo("Service interrupted, shutting down...")
+                GPIO.cleanup()
+        except Exception as e:
+            logError(f"Service error: {str(e)}")
+            import traceback
+            logError(traceback.format_exc())
             GPIO.cleanup()
+            raise
 
     elif cmd == "VERSION":
         print( "Version: " + ARGON_VERSION )
