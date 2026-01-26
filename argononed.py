@@ -176,47 +176,39 @@ def map_fan_speed_to_mcu_value(speed_percent):
     """
     Map fan speed percentage (0-100) to MCU value.
     
-    Based on user testing:
+    Based on user testing, the MCU appears to use discrete steps:
     - 0 = off
     - 1 = very low speed
-    - 2 = much higher than 1 (HUGE difference between 1 and 2)
-    - 3-100 = scales more normally after the 1->2 jump
-    - 100+ = max speed (capped)
+    - 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 = discrete speed levels
     
-    The MCU appears to use a 0-100 range, but there's a significant jump
-    between values 1 and 2. This function can be adjusted based on testing.
+    This explains the huge jump between 1 and 2 - value 2 might map to 10 internally.
     
     Args:
         speed_percent: Integer 0-100 (fan speed percentage)
     Returns:
-        Integer value to send to MCU (0-100)
+        Integer value to send to MCU (0, 1, or rounded to nearest 10)
     """
-    # Get mapping type from config (default: linear)
+    # Get mapping type from config (default: stepped)
     try:
-        mapping_type = argonconfig.loadFanControlConfig().get('fan_speed_mapping', 'linear').lower()
+        mapping_type = argonconfig.loadFanControlConfig().get('fan_speed_mapping', 'stepped').lower()
     except:
-        mapping_type = 'linear'
+        mapping_type = 'stepped'
     
-    if mapping_type == 'nonlinear':
-        # Non-linear mapping: accounts for huge jump between 1 and 2
-        if speed_percent == 0:
-            return 0
-        elif speed_percent == 1:
-            return 1  # Very low speed
-        elif speed_percent == 2:
-            # This is where the huge jump happens - keep as 2
-            return 2
-        elif speed_percent <= 5:
-            # Low speeds after the jump: use direct mapping
-            return int(speed_percent)
-        else:
-            # Higher speeds: use linear mapping
-            return int(speed_percent)
-    else:
-        # Linear mapping (default): direct 1:1 mapping
-        # Note: This means 1% = MCU value 1, 2% = MCU value 2, etc.
-        # The huge difference between 1 and 2 is a hardware characteristic
+    if speed_percent == 0:
+        return 0
+    elif speed_percent == 1:
+        return 1  # Very low speed (special case)
+    elif mapping_type == 'linear':
+        # Linear mapping: direct 1:1 (for testing/comparison)
         return int(speed_percent)
+    else:
+        # Stepped mapping (default): 0, 1, then round to nearest 10
+        # Map 2-9 to 10, 10-19 to 10, 20-29 to 20, etc.
+        if speed_percent < 10:
+            return 10  # Values 2-9 map to 10
+        else:
+            # Round to nearest 10
+            return int(round(speed_percent / 10.0) * 10)
 
 def set_fan_speed_raw(speed):
     """
