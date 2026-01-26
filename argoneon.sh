@@ -553,12 +553,12 @@ echo "║                 Pimox5 Compatible Version                ║"
 echo "║                                                          ║"
 if [ -f $INSTALLATIONFOLDER/version.py ]; then
     VERSION=$(grep "ARGON_VERSION" $INSTALLATIONFOLDER/version.py | cut -d'"' -f2)
-    echo "║             Version: $VERSION                        ║"
+    echo "║               Version: $VERSION                        ║"
 else
-    echo "║             Version: 2024.10.09                      ║"
+    echo "║               Version: 2024.10.09                      ║"
 fi
 echo "║                                                          ║"
-echo "║               Developed by: Nikolaos Bikas               ║"
+echo "║                  Developed by: Nikolaos Bikas            ║"
 echo "║                                                          ║"
 echo "╚══════════════════════════════════════════════════════════╝"
 echo ""
