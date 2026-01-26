@@ -116,7 +116,8 @@ elif [ "$choice" == "2" ]; then
     read -p "Enter fan speed (0-100): " speed
     if [[ "$speed" =~ ^[0-9]+$ ]] && [ "$speed" -ge 0 ] && [ "$speed" -le 100 ]; then
         echo "Setting fan to ${speed}%..."
-        sudo i2cset -y 1 0x1a 0x00 $(printf "0x%02x" $speed)
+        # Use direct write format (no register): i2cset -y <bus> <addr> <value>
+        sudo i2cset -y 1 0x1a $speed
         sleep 2
         echo "Fan set to ${speed}%"
         echo ""
