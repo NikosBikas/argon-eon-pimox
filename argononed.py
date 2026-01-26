@@ -328,27 +328,26 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
         logDebug(f"Fan speed calculation: CPU {cpu_temp}°C → {cpu_speed}%, HDD {hdd_temp}°C → {hdd_speed}%, Final: {newspeed}%")
         if newspeed < prevspeed and not instantaneous:
             # Pause 30s before speed reduction to prevent fluctuations
+            logDebug(f"Speed reduction detected ({newspeed}% < {prevspeed}%), pausing 30s...")
             time.sleep(30)
 
     # Apply minimum fan speed from config (if fan is active)
     min_speed = getMinFanSpeed()
     if newspeed > 0 and newspeed < min_speed:
+        logDebug(f"Applying minimum fan speed: {newspeed}% -> {min_speed}%")
         newspeed = min_speed
-        logDebug(f"Applied minimum fan speed {min_speed}% from config")
     
     # Make sure the value is in 0-100 range
     newspeed = max([min([100,newspeed]),0])
+    logDebug(f"After clamping: newspeed={newspeed}%")
     
     # Always log the calculated speed, even if it doesn't change
     if overrideSpeed is None:
         logDebug(f"Calculated fan speed: {newspeed}% (previous: {prevspeed}%)")
-        logDebug(f"Will update fan: overrideSpeed={overrideSpeed}, prevspeed={prevspeed}, newspeed={newspeed}, condition={overrideSpeed is not None or (prevspeed != newspeed)}")
     
     # Always update if override, or if speed changed, or if this is first run (prevspeed is None/0 and we calculated > 0)
     should_update = overrideSpeed is not None or (prevspeed != newspeed) or (prevspeed == 0 and newspeed > 0)
-    
-    if overrideSpeed is None:
-        logDebug(f"Update check: prevspeed={prevspeed}, newspeed={newspeed}, should_update={should_update}")
+    logDebug(f"Update decision: overrideSpeed={overrideSpeed}, prevspeed={prevspeed}, newspeed={newspeed}, should_update={should_update}")
     
     if should_update:
         logDebug(f"Updating fan speed from {prevspeed}% to {newspeed}%")
