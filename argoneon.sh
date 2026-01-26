@@ -301,6 +301,10 @@ echo '' >> $configscript
 echo 'mainloopflag=1' >> $configscript
 echo 'while [ $mainloopflag -eq 1 ]' >> $configscript
 echo 'do' >> $configscript
+echo '    clear' >> $configscript
+echo '    echo "========================================"' >> $configscript
+echo '    echo "     Argon EON Configuration Menu"' >> $configscript
+echo '    echo "========================================"' >> $configscript
 echo '    echo' >> $configscript
 echo '    echo "Choose Option:"' >> $configscript
 echo '    echo "  1. Configure IR"' >> $configscript
@@ -343,19 +347,25 @@ echo '            echo "Current configuration:"' >> $configscript
 echo '            echo ""' >> $configscript
 echo '            if grep -q "^\[CPUFan\]" /etc/argoneon.conf; then' >> $configscript
 echo '                echo "CPU Fan Curve:"' >> $configscript
-echo '                grep -A 10 "^\[CPUFan\]" /etc/argoneon.conf | grep -v "^\[" | grep "=" | while read line; do' >> $configscript
+echo '                # Use awk to get lines between [CPUFan] and next [ section, remove duplicates' >> $configscript
+echo '                awk "/^\[CPUFan\]/,/^\[/{if(/^\[/ && !/^\[CPUFan\]/) exit; if(/=/ && !/^\[/) print}" /etc/argoneon.conf | sort -u | while read line; do' >> $configscript
 echo '                    TEMP=$(echo $line | cut -d"=" -f1 | xargs)' >> $configscript
 echo '                    SPEED=$(echo $line | cut -d"=" -f2 | xargs)' >> $configscript
-echo '                    echo "  ${TEMP}°C = ${SPEED}%"' >> $configscript
+echo '                    if [ -n "$TEMP" ] && [ -n "$SPEED" ]; then' >> $configscript
+echo '                        echo "  ${TEMP}°C = ${SPEED}%"' >> $configscript
+echo '                    fi' >> $configscript
 echo '                done' >> $configscript
 echo '            fi' >> $configscript
 echo '            echo ""' >> $configscript
 echo '            if grep -q "^\[HDDFan\]" /etc/argoneon.conf; then' >> $configscript
 echo '                echo "HDD Fan Curve:"' >> $configscript
-echo '                grep -A 10 "^\[HDDFan\]" /etc/argoneon.conf | grep -v "^\[" | grep "=" | while read line; do' >> $configscript
+echo '                # Use awk to get lines between [HDDFan] and next [ section, remove duplicates' >> $configscript
+echo '                awk "/^\[HDDFan\]/,/^\[/{if(/^\[/ && !/^\[HDDFan\]/) exit; if(/=/ && !/^\[/) print}" /etc/argoneon.conf | sort -u | while read line; do' >> $configscript
 echo '                    TEMP=$(echo $line | cut -d"=" -f1 | xargs)' >> $configscript
 echo '                    SPEED=$(echo $line | cut -d"=" -f2 | xargs)' >> $configscript
-echo '                    echo "  ${TEMP}°C = ${SPEED}%"' >> $configscript
+echo '                    if [ -n "$TEMP" ] && [ -n "$SPEED" ]; then' >> $configscript
+echo '                        echo "  ${TEMP}°C = ${SPEED}%"' >> $configscript
+echo '                    fi' >> $configscript
 echo '                done' >> $configscript
 echo '            fi' >> $configscript
 echo '            echo ""' >> $configscript
@@ -363,8 +373,15 @@ echo '            read -p "Edit configuration now? (y/n): " editnow' >> $configs
 echo '            if [ "$editnow" = "y" ] || [ "$editnow" = "Y" ]; then' >> $configscript
 echo '                sudo nano /etc/argoneon.conf' >> $configscript
 echo '                echo ""' >> $configscript
-echo '                echo "Configuration updated. Restart service to apply changes:"' >> $configscript
-echo '                echo "  sudo systemctl restart argononed.service"' >> $configscript
+echo '                read -p "Restart argononed service now to apply changes? (y/n): " restartnow' >> $configscript
+echo '                if [ "$restartnow" = "y" ] || [ "$restartnow" = "Y" ]; then' >> $configscript
+echo '                    echo "Restarting service..."' >> $configscript
+echo '                    sudo systemctl restart argononed.service' >> $configscript
+echo '                    echo "Service restarted."' >> $configscript
+echo '                else' >> $configscript
+echo '                    echo "Configuration updated. Restart service manually:"' >> $configscript
+echo '                    echo "  sudo systemctl restart argononed.service"' >> $configscript
+echo '                fi' >> $configscript
 echo '            fi' >> $configscript
 echo '        else' >> $configscript
 echo '            echo "Configuration file not found. It will be created on service start."' >> $configscript
@@ -402,8 +419,15 @@ echo '            read -p "Edit OLED configuration now? (y/n): " editnow' >> $co
 echo '            if [ "$editnow" = "y" ] || [ "$editnow" = "Y" ]; then' >> $configscript
 echo '                sudo nano /etc/argoneon.conf' >> $configscript
 echo '                echo ""' >> $configscript
-echo '                echo "Configuration updated. Restart service to apply changes:"' >> $configscript
-echo '                echo "  sudo systemctl restart argononed.service"' >> $configscript
+echo '                read -p "Restart argononed service now to apply changes? (y/n): " restartnow' >> $configscript
+echo '                if [ "$restartnow" = "y" ] || [ "$restartnow" = "Y" ]; then' >> $configscript
+echo '                    echo "Restarting service..."' >> $configscript
+echo '                    sudo systemctl restart argononed.service' >> $configscript
+echo '                    echo "Service restarted."' >> $configscript
+echo '                else' >> $configscript
+echo '                    echo "Configuration updated. Restart service manually:"' >> $configscript
+echo '                    echo "  sudo systemctl restart argononed.service"' >> $configscript
+echo '                fi' >> $configscript
 echo '            fi' >> $configscript
 echo '        else' >> $configscript
 echo '            echo "Configuration file not found. It will be created on service start."' >> $configscript
