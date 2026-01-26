@@ -409,47 +409,61 @@ def check_fan_mcu_available():
     Returns True if MCU is detected, False otherwise.
     """
     try:
-        i2c_bus = getI2CBus()
-        
         # Check bus 1 first (most common for Pi 4)
         result = subprocess.run(
             ['i2cdetect', '-y', '1'],
             capture_output=True,
-            timeout=2,
+            timeout=3,
             text=True
         )
         if result.returncode == 0:
-            # Check for '1a' in the output (case insensitive, handle both formats)
-            output_lower = result.stdout.lower()
-            if '1a' in output_lower or ' 1a ' in output_lower or output_lower.find('1a') >= 0:
+            # Check for '1a' in the output - look for hex address pattern
+            # i2cdetect output format: "10: -- -- -- -- -- -- -- -- -- -- 1a -- -- -- -- --"
+            output = result.stdout
+            # Look for '1a' as a standalone hex address (not part of '1a0' or similar)
+            import re
+            # Pattern matches '1a' as a hex address (preceded by space or colon, followed by space or end)
+            if re.search(r'[:\s]1a[\s-]', output, re.IGNORECASE):
+                logDebug("Fan MCU (0x1a) detected on bus 1")
                 return True
         
-        # Try the configured bus
-        if i2c_bus != 1:
-            result = subprocess.run(
-                ['i2cdetect', '-y', str(i2c_bus)],
-                capture_output=True,
-                timeout=2,
-                text=True
-            )
-            if result.returncode == 0:
-                output_lower = result.stdout.lower()
-                if '1a' in output_lower or ' 1a ' in output_lower or output_lower.find('1a') >= 0:
-                    return True
-        
         # Try bus 0 as fallback
-        if i2c_bus != 0:
+        try:
             result = subprocess.run(
                 ['i2cdetect', '-y', '0'],
                 capture_output=True,
-                timeout=2,
+                timeout=3,
                 text=True
             )
             if result.returncode == 0:
-                output_lower = result.stdout.lower()
-                if '1a' in output_lower or ' 1a ' in output_lower or output_lower.find('1a') >= 0:
+                output = result.stdout
+                import re
+                if re.search(r'[:\s]1a[\s-]', output, re.IGNORECASE):
+                    logDebug("Fan MCU (0x1a) detected on bus 0")
                     return True
+        except:
+            pass
         
+        # Also try the configured bus if different
+        try:
+            i2c_bus = getI2CBus()
+            if i2c_bus != 1 and i2c_bus != 0:
+                result = subprocess.run(
+                    ['i2cdetect', '-y', str(i2c_bus)],
+                    capture_output=True,
+                    timeout=3,
+                    text=True
+                )
+                if result.returncode == 0:
+                    output = result.stdout
+                    import re
+                    if re.search(r'[:\s]1a[\s-]', output, re.IGNORECASE):
+                        logDebug(f"Fan MCU (0x1a) detected on bus {i2c_bus}")
+                        return True
+        except:
+            pass
+        
+        logDebug("Fan MCU (0x1a) not found on any I2C bus")
         return False
     except Exception as e:
         logDebug(f"Error checking fan MCU availability: {str(e)}")
