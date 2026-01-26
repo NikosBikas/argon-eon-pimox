@@ -1,4 +1,8 @@
-# Installation Guide for Pimox5-Compatible Argon EON
+# Installation Guide
+
+> **Quick Install:** See [Quick Installation](#quick-installation) section below for fast setup steps.
+> 
+> **Clean Install:** If you need to start fresh, see [Complete Clean Install](#complete-clean-install) section. for Pimox5-Compatible Argon EON
 
 This guide covers installing the Pimox5-compatible version of Argon EON scripts.
 

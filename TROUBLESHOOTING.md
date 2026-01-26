@@ -1,5 +1,31 @@
 # Troubleshooting Guide
 
+## Checking Service Logs
+
+If `journalctl -u argononed.service -f` shows nothing, check:
+
+1. **Service Status:**
+   ```bash
+   sudo systemctl status argononed.service
+   systemctl is-enabled argononed.service
+   ```
+
+2. **Log File:**
+   ```bash
+   sudo tail -f /var/log/argoneon.log
+   ```
+
+3. **Enable Debug Mode:**
+   ```bash
+   sudo nano /etc/argoneon.conf
+   # Set debug = Y in [General] section
+   sudo systemctl restart argononed.service
+   ```
+
+The service logs to both `/var/log/argoneon.log` and stdout/stderr for journalctl.
+
+---
+
 ## I2C Write Failed Error
 
 If you get `Error: Write failed` when using `i2cset`, follow these steps:
