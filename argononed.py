@@ -317,11 +317,14 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
     
     if overrideSpeed is not None:
         newspeed = overrideSpeed
+        logDebug(f"Fan speed override: {newspeed}%")
     else:
-        newspeed = max([get_fanspeed(argonsysinfo_getcputemp(), loadCPUFanConfig())
-                       ,get_fanspeed(argonsysinfo_getmaxhddtemp(), loadHDDFanConfig())
-                       ]
-                      )
+        cpu_temp = argonsysinfo_getcputemp()
+        hdd_temp = argonsysinfo_getmaxhddtemp()
+        cpu_speed = get_fanspeed(cpu_temp, loadCPUFanConfig())
+        hdd_speed = get_fanspeed(hdd_temp, loadHDDFanConfig())
+        newspeed = max([cpu_speed, hdd_speed])
+        logDebug(f"Fan speed calculation: CPU {cpu_temp}°C → {cpu_speed}%, HDD {hdd_temp}°C → {hdd_speed}%, Final: {newspeed}%")
         if newspeed < prevspeed and not instantaneous:
             # Pause 30s before speed reduction to prevent fluctuations
             time.sleep(30)
@@ -399,13 +402,24 @@ def temp_check():
         # Don't start fan control loop if MCU is not available
         return
     
+    logInfo("Temperature monitoring thread started. Fan control active.")
     setFanOff()
+    
+    loop_count = 0
     while True:
+        loop_count += 1
         # Re-check MCU availability periodically (in case it comes back)
         if not check_fan_mcu_available():
             logError("Fan MCU (0x1a) no longer available. Fan control paused.")
             time.sleep(300)  # Wait 5 minutes before checking again
             continue
+        
+        # Log temperature check (every 5th loop to avoid spam)
+        if loop_count % 5 == 0:
+            cpu_temp = argonsysinfo_getcputemp()
+            hdd_temp = argonsysinfo_getmaxhddtemp()
+            current_speed = argonsysinfo_getCurrentFanSpeed() or 0
+            logDebug(f"Temperature check #{loop_count}: CPU={cpu_temp}°C, HDD={hdd_temp}°C, Current fan={current_speed}%")
         
         setFanSpeed (instantaneous = False)
         time.sleep(60)
