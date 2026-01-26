@@ -537,14 +537,43 @@ else
     sudo systemctl restart argoneond.service
 fi
 
-echo "*********************"
-echo "  $setupmode Completed "
-echo "*********************"
-$versioninfoscript
-echo 
-echo "Use '$configcmd' to configure device"
-echo
-
-echo
-echo "Make sure that the I2C bus is enabled, use raspi-config and change the setting under Interface Options"
-echo
+echo ""
+echo "╔══════════════════════════════════════════════════════════╗"
+echo "║                                                          ║"
+echo "║              ╔═══╗╔═╗ ╔╗╔╗╔╗╔╗╔═══╗╔╗ ╔╗╔═══╗            ║"
+echo "║              ║╔═╗║║║╚╗║║║║║║║║║╔═╗║║║ ║║║╔═╗║            ║"
+echo "║              ║╚══╗║╔╗╚╝║║║║║║║║║ ║║║║ ║║║╚═╝║            ║"
+echo "║              ╚══╗║║║╚╗║║║║║║║║║║ ║║║║ ║║║╔╗╔╝            ║"
+echo "║              ║╚═╝║║║ ║║║╚╝╚╝║║║╚═╝║║╚═╝║║║║║             ║"
+echo "║              ╚═══╝╚╝ ╚═╝╚═╝╚═╝╚═══╝╚═══╝╚╝╚╝             ║"
+echo "║                                                          ║"
+echo "║                 $setupmode Completed                      ║"
+echo "║                                                          ║"
+echo "║                 Pimox5 Compatible Version                ║"
+echo "║                                                          ║"
+if [ -f $INSTALLATIONFOLDER/version.py ]; then
+    VERSION=$(grep "ARGON_VERSION" $INSTALLATIONFOLDER/version.py | cut -d'"' -f2)
+    echo "║                    Version: $VERSION                        ║"
+else
+    echo "║                    Version: 2024.10.09                      ║"
+fi
+echo "║                                                          ║"
+echo "║               Developed by: Nikolaos Bikas               ║"
+echo "║                                                          ║"
+echo "╚══════════════════════════════════════════════════════════╝"
+echo ""
+echo "╔══════════════════════════════════════════════════════════╗"
+echo "║                    Next Steps                            ║"
+echo "╠══════════════════════════════════════════════════════════╣"
+echo "║                                                          ║"
+echo "║  • Use '$configcmd' to configure your device              ║"
+echo "║                                                          ║"
+echo "║  • Make sure I2C bus is enabled:                        ║"
+echo "║    sudo raspi-config                                    ║"
+echo "║    → Interface Options → I2C → Enable                   ║"
+echo "║                                                          ║"
+echo "║  • Check service status:                                ║"
+echo "║    sudo systemctl status argononed.service             ║"
+echo "║                                                          ║"
+echo "╚══════════════════════════════════════════════════════════╝"
+echo ""
