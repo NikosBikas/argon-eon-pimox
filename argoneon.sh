@@ -304,29 +304,37 @@ echo 'do' >> $configscript
 echo '    clear' >> $configscript
 echo '    echo "╔══════════════════════════════════════════════════════════╗"' >> $configscript
 echo '    echo "║                                                          ║"' >> $configscript
-echo '    echo "║          ╔═══╗╔═╗ ╔╗╔╗╔╗╔╗╔═══╗╔╗ ╔╗╔═══╗              ║"' >> $configscript
-echo '    echo "║          ║╔═╗║║║╚╗║║║║║║║║║╔═╗║║║ ║║║╔═╗║              ║"' >> $configscript
-echo '    echo "║          ║╚══╗║╔╗╚╝║║║║║║║║║ ║║║║ ║║║╚═╝║              ║"' >> $configscript
-echo '    echo "║          ╚══╗║║║╚╗║║║║║║║║║║ ║║║║ ║║║╔╗╔╝              ║"' >> $configscript
-echo '    echo "║          ║╚═╝║║║ ║║║╚╝╚╝║║║╚═╝║║╚═╝║║║║║               ║"' >> $configscript
-echo '    echo "║          ╚═══╝╚╝ ╚═╝╚═╝╚═╝╚═══╝╚═══╝╚╝╚╝               ║"' >> $configscript
+echo '    echo "║              ╔═══╗╔═╗ ╔╗╔╗╔╗╔╗╔═══╗╔╗ ╔╗╔═══╗            ║"' >> $configscript
+echo '    echo "║              ║╔═╗║║║╚╗║║║║║║║║║╔═╗║║║ ║║║╔═╗║            ║"' >> $configscript
+echo '    echo "║              ║╚══╗║╔╗╚╝║║║║║║║║║ ║║║║ ║║║╚═╝║            ║"' >> $configscript
+echo '    echo "║              ╚══╗║║║╚╗║║║║║║║║║║ ║║║║ ║║║╔╗╔╝            ║"' >> $configscript
+echo '    echo "║              ║╚═╝║║║ ║║║╚╝╚╝║║║╚═╝║║╚═╝║║║║║             ║"' >> $configscript
+echo '    echo "║              ╚═══╝╚╝ ╚═╝╚═╝╚═╝╚═══╝╚═══╝╚╝╚╝             ║"' >> $configscript
 echo '    echo "║                                                          ║"' >> $configscript
-echo '    echo "║              Configuration Menu                         ║"' >> $configscript
+echo '    echo "║                    Configuration Menu                    ║"' >> $configscript
 echo '    echo "║                                                          ║"' >> $configscript
-echo '    echo "║              Pimox5 Compatible Version                   ║"' >> $configscript
+echo '    echo "║                 Pimox5 Compatible Version                ║"' >> $configscript
 echo '    echo "║                                                          ║"' >> $configscript
 echo '    echo "╚══════════════════════════════════════════════════════════╝"' >> $configscript
 echo '    echo' >> $configscript
-echo '    echo "Choose Option:"' >> $configscript
-echo '    echo "  1. Configure IR"' >> $configscript
-echo '    echo "  2. Configure RTC and/or Schedule"' >> $configscript
-echo '    echo "  3. Configure Fan Curves"' >> $configscript
-echo '    echo "  4. Configure OLED/LCD Display"' >> $configscript
-echo '    echo "  5. View System Status"' >> $configscript
-echo '    echo "  6. Uninstall"' >> $configscript
-echo '    echo ""' >> $configscript
-echo '    echo "  0. Exit"' >> $configscript
-echo '    echo -n "Enter Number (0-6):"' >> $configscript
+echo '    echo "╔══════════════════════════════════════════════════════════╗"' >> $configscript
+echo '    echo "║                    Available Options                     ║"' >> $configscript
+echo '    echo "╠══════════════════════════════════════════════════════════╣"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "║  [1]  Configure IR Remote Control                        ║"' >> $configscript
+echo '    echo "║  [2]  Configure RTC and/or Schedule                      ║"' >> $configscript
+echo '    echo "║  [3]  Configure Fan Curves                               ║"' >> $configscript
+echo '    echo "║  [4]  Configure OLED/LCD Display                         ║"' >> $configscript
+echo '    echo "║  [5]  View System Status                                 ║"' >> $configscript
+echo '    echo "║  [6]  Uninstall                                          ║"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "╠══════════════════════════════════════════════════════════╣"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "║  [0]  Exit                                               ║"' >> $configscript
+echo '    echo "║                                                          ║"' >> $configscript
+echo '    echo "╚══════════════════════════════════════════════════════════╝"' >> $configscript
+echo '    echo' >> $configscript
+echo '    echo -n "  Enter your choice [0-6]: "' >> $configscript
 echo '    newmode=$( get_number )' >> $configscript
 
 
@@ -335,10 +343,10 @@ echo '    then' >> $configscript
 echo '        clear' >> $configscript
 echo '        echo "╔══════════════════════════════════════════════════════════╗"' >> $configscript
 echo '        echo "║                                                          ║"' >> $configscript
-echo '        echo "║              Thank you for using                        ║"' >> $configscript
-echo '        echo "║          Argon EON Pimox5 Compatible                    ║"' >> $configscript
+echo '        echo "║                  Thank you for using                     ║"' >> $configscript
+echo '        echo "║               Argon EON Pimox5 Compatible                ║"' >> $configscript
 echo '        echo "║                                                          ║"' >> $configscript
-echo '        echo "║              Developed by: Nikolaos Bikas                ║"' >> $configscript
+echo '        echo "║               Developed by: Nikolaos Bikas               ║"' >> $configscript
 echo '        echo "║                                                          ║"' >> $configscript
 echo '        echo "╚══════════════════════════════════════════════════════════╝"' >> $configscript
 echo '        echo' >> $configscript
