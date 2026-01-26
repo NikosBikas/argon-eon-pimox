@@ -1,5 +1,17 @@
-# Argon-EON
-This repository contains modifications to the code distributed by Argon40 (www.argon40.com) for their EON product
+# Argon-EON Pimox5 Compatible
+
+This repository contains modifications to the code distributed by Argon40 (www.argon40.com) for their EON product, specifically enhanced for **Pimox5 (Proxmox VE for Raspberry Pi)** compatibility.
+
+## Credits
+
+**Developed by:** Nikolaos Bikas
+
+This version includes significant improvements for Pimox5 compatibility, including:
+- Fixed fan control using raw i2cset commands (Python SMBus incompatibility resolved)
+- Enhanced I2C bus detection for newer kernels
+- Improved error handling and logging
+- Stepped fan speed mapping for better control
+- Comprehensive documentation and troubleshooting guides
 
 ## Supported OS Versions
 
