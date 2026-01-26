@@ -200,12 +200,13 @@ def set_fan_speed_raw(speed):
     
     try:
         # CRITICAL SAFETY CHECK: 255 (0xFF) is a shutdown command that can crash the system!
-        # Never send values > 100 or exactly 255
-        if speed > 100:
-            logError(f"CRITICAL: Attempted to set fan speed to {speed}% (max is 100). Clamping to 100.")
-            speed = 100
+        # Never send values > 100 or exactly 255 during normal operation
+        # Only the shutdown handler should send 0xFF
         if speed == 255:
-            logError(f"CRITICAL: Attempted to send 255 (0xFF) - this is a shutdown command! Setting to 100 instead.")
+            # This is intentional shutdown signal - allow it but log it
+            logInfo("Sending shutdown signal (0xFF) to fan MCU")
+        elif speed > 100:
+            logError(f"CRITICAL: Attempted to set fan speed to {speed}% (max is 100). Clamping to 100.")
             speed = 100
         
         # Use i2cset -y <bus> 0x1a <speed> (direct write, no register)
