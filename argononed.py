@@ -338,6 +338,10 @@ def setFanSpeed (overrideSpeed : int = None, instantaneous : bool = True):
     # Make sure the value is in 0-100 range
     newspeed = max([min([100,newspeed]),0])
     
+    # Always log the calculated speed, even if it doesn't change
+    if overrideSpeed is None:
+        logDebug(f"Calculated fan speed: {newspeed}% (previous: {prevspeed}%)")
+    
     if overrideSpeed is not None or (prevspeed != newspeed):
         try:
             # Check failsafe temperature threshold
@@ -403,7 +407,9 @@ def temp_check():
         return
     
     logInfo("Temperature monitoring thread started. Fan control active.")
-    setFanOff()
+    
+    # Don't start with fan off - let it calculate based on current temps
+    # setFanOff()  # Commented out - let first calculation set the speed
     
     loop_count = 0
     while True:
@@ -414,13 +420,15 @@ def temp_check():
             time.sleep(300)  # Wait 5 minutes before checking again
             continue
         
-        # Log temperature check (every 5th loop to avoid spam)
-        if loop_count % 5 == 0:
-            cpu_temp = argonsysinfo_getcputemp()
-            hdd_temp = argonsysinfo_getmaxhddtemp()
-            current_speed = argonsysinfo_getCurrentFanSpeed() or 0
+        # Log temperature check (every loop in debug mode, every 5th otherwise)
+        cpu_temp = argonsysinfo_getcputemp()
+        hdd_temp = argonsysinfo_getmaxhddtemp()
+        current_speed = argonsysinfo_getCurrentFanSpeed() or 0
+        
+        if loadDebugMode() or loop_count % 5 == 0:
             logDebug(f"Temperature check #{loop_count}: CPU={cpu_temp}°C, HDD={hdd_temp}°C, Current fan={current_speed}%")
         
+        # Calculate and set fan speed
         setFanSpeed (instantaneous = False)
         time.sleep(60)
 
