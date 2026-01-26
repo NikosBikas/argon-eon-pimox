@@ -463,7 +463,14 @@ def temp_check():
             logDebug(f"Temperature check #{loop_count}: CPU={cpu_temp}°C, HDD={hdd_temp}°C, Current fan={current_speed}%")
         
         # Calculate and set fan speed
-        setFanSpeed (instantaneous = False)
+        logDebug(f"Calling setFanSpeed(instantaneous=False) for temperature check #{loop_count}")
+        try:
+            result = setFanSpeed (instantaneous = False)
+            logDebug(f"setFanSpeed returned: {result}")
+        except Exception as e:
+            logError(f"Exception in setFanSpeed during temperature check: {str(e)}")
+            import traceback
+            logError(traceback.format_exc())
         time.sleep(60)
 
 def check_fan_mcu_available():
