@@ -1,4 +1,4 @@
-﻿# Argon-EON
+# Argon-EON
 This repository contains modifications to the code distributed by Argon40 (www.argon40.com) for their EON product
 
 ## Supported OS Versions
@@ -8,6 +8,41 @@ Currently supports 32 and 64 bit versions of Raspberry PI OS, as well as:
 - Ubuntu 21.04, 21.10, 22.04 and 23.04
 - DietPi 64 bit Bullseye based.  Make sure you have enabled I2C, and have rebooted the system.
 - Manjaro Linux support has been added.
+
+## Repository Structure
+
+### Core Scripts
+- `argononed.py` - Main daemon for fan control, OLED display, and power button
+- `argoneond.py` - RTC (Real-Time Clock) daemon for scheduling
+- `argoneonoled.py` - OLED display functions
+- `argonconfig.py` - Configuration management
+- `argonlogging.py` - Logging configuration
+- `argonsysinfo.py` - System information functions
+- `argon-status.py` - Status display tool
+
+### Installation & Configuration
+- `argoneon.sh` - Main installation script
+- `argon-uninstall.sh` - Uninstallation script
+- `argoneon-rtcconfig.sh` - RTC/schedule configuration
+- `argonone-ir.sh` - IR remote configuration
+
+### Service Files
+- `argononed.service` - systemd service for main daemon
+- `argoneond.service` - systemd service for RTC daemon
+
+### Documentation
+- `README.md` - This file
+- `INSTALLATION_GUIDE.md` - Detailed installation instructions
+- `FAN_CONFIG_GUIDE.md` - Fan configuration guide
+- `PIMOX5_COMPATIBILITY.md` - Pimox5 compatibility details
+- `TROUBLESHOOTING.md` - Troubleshooting guide
+
+### Test & Diagnostic Scripts
+- `test-fan-control.sh` - Interactive fan control testing
+- `test-fan-manual.sh` - Manual fan speed testing
+- `debug-fan-control.sh` - Fan control debugging
+- `verify-fan-working.sh` - Verify fan functionality
+- `fix-fan-mcu.sh` - Fix fan MCU detection issues
 
 ## Differences from Argon40's Scripts
 
