@@ -305,10 +305,13 @@ echo '    echo' >> $configscript
 echo '    echo "Choose Option:"' >> $configscript
 echo '    echo "  1. Configure IR"' >> $configscript
 echo '    echo "  2. Configure RTC and/or Schedule"' >> $configscript
-echo '    echo "  3. Uninstall"' >> $configscript
+echo '    echo "  3. Configure Fan Curves"' >> $configscript
+echo '    echo "  4. Configure OLED/LCD Display"' >> $configscript
+echo '    echo "  5. View System Status"' >> $configscript
+echo '    echo "  6. Uninstall"' >> $configscript
 echo '    echo ""' >> $configscript
 echo '    echo "  0. Exit"' >> $configscript
-echo '    echo -n "Enter Number (0-3):"' >> $configscript
+echo '    echo -n "Enter Number (0-6):"' >> $configscript
 echo '    newmode=$( get_number )' >> $configscript
 
 
@@ -328,6 +331,96 @@ echo "        $rtcconfigscript" >> $configscript
 echo '        mainloopflag=0' >> $configscript
 
 echo '    elif [ $newmode -eq 3 ]' >> $configscript
+echo '    then' >> $configscript
+echo '        echo' >> $configscript
+echo '        echo "Fan Configuration"' >> $configscript
+echo '        echo "================="' >> $configscript
+echo '        echo "The fan configuration is stored in /etc/argoneon.conf"' >> $configscript
+echo '        echo "You can edit it with: sudo nano /etc/argoneon.conf"' >> $configscript
+echo '        echo ""' >> $configscript
+echo '        if [ -f /etc/argoneon.conf ]; then' >> $configscript
+echo '            echo "Current configuration:"' >> $configscript
+echo '            echo ""' >> $configscript
+echo '            if grep -q "^\[CPUFan\]" /etc/argoneon.conf; then' >> $configscript
+echo '                echo "CPU Fan Curve:"' >> $configscript
+echo '                grep -A 10 "^\[CPUFan\]" /etc/argoneon.conf | grep -v "^\[" | grep "=" | while read line; do' >> $configscript
+echo '                    TEMP=$(echo $line | cut -d"=" -f1 | xargs)' >> $configscript
+echo '                    SPEED=$(echo $line | cut -d"=" -f2 | xargs)' >> $configscript
+echo '                    echo "  ${TEMP}°C = ${SPEED}%"' >> $configscript
+echo '                done' >> $configscript
+echo '            fi' >> $configscript
+echo '            echo ""' >> $configscript
+echo '            if grep -q "^\[HDDFan\]" /etc/argoneon.conf; then' >> $configscript
+echo '                echo "HDD Fan Curve:"' >> $configscript
+echo '                grep -A 10 "^\[HDDFan\]" /etc/argoneon.conf | grep -v "^\[" | grep "=" | while read line; do' >> $configscript
+echo '                    TEMP=$(echo $line | cut -d"=" -f1 | xargs)' >> $configscript
+echo '                    SPEED=$(echo $line | cut -d"=" -f2 | xargs)' >> $configscript
+echo '                    echo "  ${TEMP}°C = ${SPEED}%"' >> $configscript
+echo '                done' >> $configscript
+echo '            fi' >> $configscript
+echo '            echo ""' >> $configscript
+echo '            read -p "Edit configuration now? (y/n): " editnow' >> $configscript
+echo '            if [ "$editnow" = "y" ] || [ "$editnow" = "Y" ]; then' >> $configscript
+echo '                sudo nano /etc/argoneon.conf' >> $configscript
+echo '                echo ""' >> $configscript
+echo '                echo "Configuration updated. Restart service to apply changes:"' >> $configscript
+echo '                echo "  sudo systemctl restart argononed.service"' >> $configscript
+echo '            fi' >> $configscript
+echo '        else' >> $configscript
+echo '            echo "Configuration file not found. It will be created on service start."' >> $configscript
+echo '        fi' >> $configscript
+echo '        echo ""' >> $configscript
+echo '        read -p "Press Enter to continue..."' >> $configscript
+
+echo '    elif [ $newmode -eq 4 ]' >> $configscript
+echo '    then' >> $configscript
+echo '        echo' >> $configscript
+echo '        echo "OLED/LCD Display Configuration"' >> $configscript
+echo '        echo "=============================="' >> $configscript
+echo '        echo "The OLED configuration is stored in /etc/argoneon.conf"' >> $configscript
+echo '        echo "You can edit it with: sudo nano /etc/argoneon.conf"' >> $configscript
+echo '        echo ""' >> $configscript
+echo '        if [ -f /etc/argoneon.conf ]; then' >> $configscript
+echo '            echo "Current OLED configuration:"' >> $configscript
+echo '            echo ""' >> $configscript
+echo '            if grep -q "^\[OLED\]" /etc/argoneon.conf; then' >> $configscript
+echo '                enabled=$(grep "^enabled=" /etc/argoneon.conf | grep "\[OLED\]" -A 10 | grep "^enabled=" | cut -d"=" -f2 | xargs)' >> $configscript
+echo '                screenduration=$(grep "^screenduration=" /etc/argoneon.conf | grep "\[OLED\]" -A 10 | grep "^screenduration=" | cut -d"=" -f2 | xargs)' >> $configscript
+echo '                screensaver=$(grep "^screensaver=" /etc/argoneon.conf | grep "\[OLED\]" -A 10 | grep "^screensaver=" | cut -d"=" -f2 | xargs)' >> $configscript
+echo '                screenlist=$(grep "^screenlist=" /etc/argoneon.conf | grep "\[OLED\]" -A 10 | grep "^screenlist=" | cut -d"=" -f2 | xargs)' >> $configscript
+echo '                echo "  Enabled: ${enabled:-Y}"' >> $configscript
+echo '                echo "  Screen Duration: ${screenduration:-40} seconds"' >> $configscript
+echo '                echo "  Screensaver: ${screensaver:-30} seconds"' >> $configscript
+echo '                echo "  Screen List: ${screenlist:-clock cpu storage bandwidth raid ram temp ip}"' >> $configscript
+echo '                echo ""' >> $configscript
+echo '                echo "Available screens: clock, cpu, storage, bandwidth, raid, ram, temp, ip"' >> $configscript
+echo '            else' >> $configscript
+echo '                echo "  [OLED] section not found. Defaults will be used."' >> $configscript
+echo '            fi' >> $configscript
+echo '            echo ""' >> $configscript
+echo '            read -p "Edit OLED configuration now? (y/n): " editnow' >> $configscript
+echo '            if [ "$editnow" = "y" ] || [ "$editnow" = "Y" ]; then' >> $configscript
+echo '                sudo nano /etc/argoneon.conf' >> $configscript
+echo '                echo ""' >> $configscript
+echo '                echo "Configuration updated. Restart service to apply changes:"' >> $configscript
+echo '                echo "  sudo systemctl restart argononed.service"' >> $configscript
+echo '            fi' >> $configscript
+echo '        else' >> $configscript
+echo '            echo "Configuration file not found. It will be created on service start."' >> $configscript
+echo '        fi' >> $configscript
+echo '        echo ""' >> $configscript
+echo '        read -p "Press Enter to continue..."' >> $configscript
+
+echo '    elif [ $newmode -eq 5 ]' >> $configscript
+echo '    then' >> $configscript
+echo '        echo' >> $configscript
+echo '        echo "System Status"' >> $configscript
+echo '        echo "============="' >> $configscript
+echo "        $statuscmd --all" >> $configscript
+echo '        echo ""' >> $configscript
+echo '        read -p "Press Enter to continue..."' >> $configscript
+
+echo '    elif [ $newmode -eq 6 ]' >> $configscript
 echo '    then' >> $configscript
 echo "        $uninstallscript" >> $configscript
 echo '        mainloopflag=0' >> $configscript
