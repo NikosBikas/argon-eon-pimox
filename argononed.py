@@ -895,25 +895,51 @@ if len(sys.argv) > 1:
                 logError("Fan MCU (0x1a) not detected. Fan control disabled. Check hardware connections.")
             
             ipcq = Queue()
-            t1 = Thread(target = shutdown_check, args =(ipcq, ))
-
-            t2 = Thread(target = temp_check)
-            if OLED_ENABLED == True:
-                t3 = Thread(target = display_loop, args =(ipcq, ))
-
-            t1.start()
-            t2.start()
-            if OLED_ENABLED == True:
-                t3.start()
+            threads = []
             
-            # Keep main thread alive
+            # Start shutdown check thread (always needed for power button)
+            t1 = Thread(target = shutdown_check, args =(ipcq, ), daemon=False)
+            t1.start()
+            threads.append(t1)
+
+            # Start temperature/fan control thread
+            t2 = Thread(target = temp_check, daemon=False)
+            t2.start()
+            threads.append(t2)
+            
+            # Start OLED display thread if enabled
+            if OLED_ENABLED == True:
+                t3 = Thread(target = display_loop, args =(ipcq, ), daemon=False)
+                t3.start()
+                threads.append(t3)
+
+            logInfo("All service threads started. Service running.")
+            
+            # Keep main thread alive by waiting for threads
+            # Use a loop to periodically check thread status
             try:
-                ipcq.join()
+                while True:
+                    # Check if any thread died unexpectedly
+                    alive_threads = [t for t in threads if t.is_alive()]
+                    if len(alive_threads) == 0:
+                        logError("All service threads have exited. Service shutting down.")
+                        break
+                    
+                    # Sleep and check again
+                    time.sleep(5)
+                    
             except KeyboardInterrupt:
                 logInfo("Service interrupted, shutting down...")
+            except Exception as e:
+                logError(f"Service main loop error: {str(e)}")
+                import traceback
+                logError(traceback.format_exc())
+            finally:
+                logInfo("Service shutting down...")
                 GPIO.cleanup()
+                
         except Exception as e:
-            logError(f"Service error: {str(e)}")
+            logError(f"Service startup error: {str(e)}")
             import traceback
             logError(traceback.format_exc())
             GPIO.cleanup()
