@@ -170,6 +170,34 @@ def set_fan_speed_raw(speed):
         True if successful, False otherwise
     """
     i2c_bus = getI2CBus()
+    
+    # First, verify the device exists on the bus
+    try:
+        scan_result = subprocess.run(
+            ['i2cdetect', '-y', str(i2c_bus)],
+            capture_output=True,
+            timeout=2,
+            text=True
+        )
+        if scan_result.returncode == 0 and '1a' not in scan_result.stdout:
+            logError(f"Fan MCU (0x1a) not detected on I2C bus {i2c_bus}. Device may be unpowered or disconnected.")
+            # Try bus 0 as fallback
+            if i2c_bus == 1:
+                logError("Trying I2C bus 0 as fallback...")
+                i2c_bus = 0
+                scan_result = subprocess.run(
+                    ['i2cdetect', '-y', '0'],
+                    capture_output=True,
+                    timeout=2,
+                    text=True
+                )
+                if scan_result.returncode == 0 and '1a' not in scan_result.stdout:
+                    logError("Fan MCU (0x1a) not detected on bus 0 either. Hardware issue likely.")
+                    return False
+    except Exception as e:
+        logDebug(f"Could not scan I2C bus: {str(e)}")
+        # Continue anyway - device might appear after write
+    
     try:
         # Use i2cset -y <bus> 0x1a 0x00 <speed>
         # -y: disable interactive mode
@@ -185,7 +213,11 @@ def set_fan_speed_raw(speed):
         if result.returncode == 0:
             return True
         else:
-            logError(f"i2cset failed with return code {result.returncode}: {result.stderr.decode()}")
+            error_msg = result.stderr.decode() if result.stderr else "Unknown error"
+            logError(f"i2cset failed with return code {result.returncode}: {error_msg}")
+            # If write failed, try to detect if device exists
+            if "Write failed" in error_msg or "No such device" in error_msg:
+                logError("Fan MCU may be unpowered. Try power cycling the Argon EON case.")
             return False
     except subprocess.TimeoutExpired:
         logError("i2cset command timed out")
